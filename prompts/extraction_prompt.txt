@@ -1,0 +1,5 @@
+Extract structured data from the following OCR text and record it using the record_extracted_document_data tool.
+
+--- DOCUMENT TEXT START ---
+{document_text}
+--- DOCUMENT TEXT END ---

@@ -1,0 +1,40 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: docai_user
+      POSTGRES_PASSWORD: docai_pass
+      POSTGRES_DB: docai
+    ports:
+      - "5432:5432"
+    volumes:
+      - docai_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docai_user -d docai"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://docai_user:docai_pass@db:5432/docai
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - docai_uploads:/app/data/uploads
+
+volumes:
+  docai_pgdata:
+  docai_uploads:
